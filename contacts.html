@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зворотний зв'язок | Книжковий календар</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: Comfortaa, Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe1f0, #e6d5ff);
+    color: #542b65;
+}
+
+header {
+    background: linear-gradient(90deg, #d77cc5, #9670d9);
+    padding: 25px;
+    text-align: center;
+    color: white;
+}
+
+h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 45px;
+    margin: 5px;
+}
+
+nav {
+    background: #874d9f;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #ffe1f0;
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #c9a4d8;
+}
+
+h2 {
+    text-align: center;
+    color: #a34b9e;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 2px solid #d9b4e8;
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    background: #c36bb5;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #9254b5;
+}
+
+#result {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.message-card {
+    background: #fff0f8;
+    border-left: 5px solid #c36bb5;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #874d9f;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Книжковий календар 📚</h1>
+    <p>Твоя думка допомагає нам ставати кращими!</p>
+</header>
+
+<nav>
+    <a href="index.html">🏠 Головна</a>
+    <a href="about.html">💗 Про проєкт</a>
+    <a href="materials.html">📖 Матеріали</a>
+    <a href="contacts.html">✉️ Контакти</a>
+</nav>
+
+<div class="container">
+
+<h2>💌 Зворотний зв'язок</h2>
+
+<p>Залиш свій відгук, коментар або пропозицію щодо нашого сайту!</p>
+
+<form id="feedbackForm"
+action="https://formspree.io/f/xnpvpyky"
+method="POST">
+
+    <label for="name">Ваше ім'я:</label>
+    <input type="text" id="name" name="name"
+    placeholder="Введіть ім'я" required>
+
+    <label for="email">Електронна пошта:</label>
+    <input type="email" id="email" name="email"
+    placeholder="example@gmail.com" required>
+
+    <label for="type">Тип повідомлення:</label>
+    <select id="type" name="type" required>
+        <option value="">Оберіть тип повідомлення</option>
+        <option value="Коментар">Коментар</option>
+        <option value="Відгук">Відгук</option>
+        <option value="Пропозиція">Пропозиція</option>
+        <option value="Скарга">Скарга</option>
+    </select>
+
+    <label for="message">Ваше повідомлення:</label>
+    <textarea id="message" name="message"
+    placeholder="Напишіть своє повідомлення..."
+    required></textarea>
+
+    <button type="submit">Надіслати 💗</button>
+
+</form>
+
+<p id="result" aria-live="polite"></p>
+
+</div>
+
+<div class="container">
+    <h2>💬 Повідомлення відвідувачів</h2>
+    <div id="messages">
+        <p>Тут з'являтимуться надіслані повідомлення.</p>
+    </div>
+</div>
+
+<footer>
+    © 2026 Книжковий календар 📚
+</footer>
+
+<script>
+const form = document.getElementById("feedbackForm");
+const result = document.getElementById("result");
+const messages = document.getElementById("messages");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    result.textContent = "Надсилання...";
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (response.ok) {
+            const name = form.elements["name"].value;
+            const type = form.elements["type"].value;
+            const message = form.elements["message"].value;
+
+            const card = document.createElement("div");
+            card.className = "message-card";
+
+            const author = document.createElement("h3");
+            author.textContent = "👤 " + name;
+
+            const category = document.createElement("p");
+            category.textContent = "Тип: " + type;
+
+            const content = document.createElement("p");
+            content.textContent = message;
+
+            card.append(author, category, content);
+            messages.prepend(card);
+
+            result.textContent =
+            "💗 Дякуємо! Повідомлення надіслано!";
+
+            form.reset();
+
+        } else {
+            result.textContent =
+            "Помилка надсилання. Перевірте Formspree.";
+        }
+
+    } catch (error) {
+        result.textContent =
+        "Помилка з'єднання. Перевірте інтернет.";
+    }
+});
+</script>
+
+</body>
+</html>
